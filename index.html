@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHEMES | Dashboard Comercial Ejecutivo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── DESIGN TOKENS ── */
+    :root {
+      --bg: #f0f4f7;
+      --bg-2: #f8fbfd;
+      --card: #ffffff;
+      --card-alt: #f6fafb;
+      --line: #e2eaef;
+      --text: #112a3a;
+      --text-2: #2d4a5e;
+      --muted: #6b8799;
+      --brand: #2596be;
+      --brand-light: #e8f6fb;
+      --brand-dark: #1b7a9e;
+      --teal: #1D9E75;
+      --teal-light: #e6f7f1;
+      --amber: #BA7517;
+      --amber-light: #fdf4e5;
+      --red: #C0392B;
+      --red-light: #fce8e6;
+      --gray-sem: #8c97a3;
+      --gray-light: #f0f2f4;
+      --shadow-sm: 0 1px 3px rgba(17,42,58,.06);
+      --shadow: 0 4px 16px rgba(17,42,58,.07);
+      --shadow-lg: 0 8px 32px rgba(17,42,58,.09);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-xs: 7px;
+      --input-bg: #ffffff;
+      --thead: #f4f8fa;
+      --chip-bg: #edf4f8;
+      --font: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', 'Consolas', monospace;
+    }
+    body.dark {
+      --bg: #0c151d;
+      --bg-2: #101e28;
+      --card: #152230;
+      --card-alt: #1a2b3a;
+      --line: #243848;
+      --text: #e4eef4;
+      --text-2: #c0d3df;
+      --muted: #8aa5b8;
+      --brand: #3db5dc;
+      --brand-light: #152a35;
+      --brand-dark: #5ec9e8;
+      --teal: #2ec48e;
+      --teal-light: #132e24;
+      --amber: #e0a12b;
+      --amber-light: #2a2214;
+      --red: #e35c56;
+      --red-light: #2e1917;
+      --gray-sem: #9ba8b3;
+      --gray-light: #1e2e3a;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.15);
+      --shadow: 0 4px 16px rgba(0,0,0,.2);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.25);
+      --input-bg: #0f1d28;
+      --thead: #1a2b3a;
+      --chip-bg: #1c3040;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      transition: background .3s, color .3s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1b7a9e 0%, #2596be 40%, #1D9E75 100%);
+      color: #fff;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 2px 16px rgba(27,122,158,.25);
+    }
+    .head {
+      max-width: 1520px; width: 100%; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .head-left { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,.15);
+      display: flex; align-items: center; justify-content: center; padding: 3px; flex-shrink: 0;
+      backdrop-filter: blur(4px);
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .head-title { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }
+    .head-title span { font-weight: 400; opacity: .85; }
+    .head-right { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.15); color: rgba(255,255,255,.92);
+      backdrop-filter: blur(4px);
+    }
+    .theme-btn {
+      border: none; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,.18); color: #fff; cursor: pointer;
+      backdrop-filter: blur(4px); transition: background .2s;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,.28); }
+
+    /* ── LAYOUT ── */
+    .wrap { max-width: 1520px; margin: 0 auto; padding: 16px 20px 32px; }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 16px; margin-bottom: 14px;
+    }
+    .filters-row {
+      display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+    }
+    .field { flex: 1; min-width: 130px; }
+    .field label {
+      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .04em; color: var(--muted); margin-bottom: 4px;
+    }
+    .field select, .field input {
+      width: 100%; padding: 8px 10px; border-radius: var(--radius-xs); border: 1px solid var(--line);
+      background: var(--input-bg); color: var(--text); font-family: var(--font); font-size: 13px;
+      transition: border-color .2s;
+    }
+    .field select:focus, .field input:focus {
+      outline: none; border-color: var(--brand);
+    }
+    .checks-inline {
+      display: flex; align-items: center; gap: 12px; padding-bottom: 2px;
+    }
+    .checks-inline label {
+      font-size: 12px; color: var(--text-2); cursor: pointer;
+      display: flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .btn-group { display: flex; gap: 6px; flex-shrink: 0; }
+    button.btn-main, button.btn-sec {
+      border: none; border-radius: var(--radius-xs); padding: 8px 18px; font-weight: 700;
+      cursor: pointer; font-family: var(--font); font-size: 13px; transition: transform .1s, box-shadow .2s;
+    }
+    .btn-main { background: var(--brand); color: #fff; box-shadow: 0 2px 8px rgba(37,150,190,.25); }
+    .btn-main:hover { box-shadow: 0 4px 14px rgba(37,150,190,.35); }
+    .btn-main:active { transform: scale(.97); }
+    .btn-sec { background: var(--chip-bg); color: var(--text-2); }
+
+    /* ── EXECUTIVE SUMMARY ── */
+    .exec-hero {
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px;
+    }
+    .exec-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); padding: 16px 18px; position: relative; overflow: hidden;
+      transition: box-shadow .2s;
+    }
+    .exec-card:hover { box-shadow: var(--shadow); }
+    .exec-card .exec-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .exec-card .exec-value {
+      font-family: var(--mono); font-size: 32px; font-weight: 700; letter-spacing: -.03em;
+      line-height: 1; color: var(--text);
+    }
+    .exec-card .exec-sub {
+      font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500;
+    }
+    .exec-card::after {
+      content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+      border-radius: 4px 0 0 4px;
+    }
+    .exec-card.c-brand::after { background: var(--brand); }
+    .exec-card.c-teal::after { background: var(--teal); }
+    .exec-card.c-amber::after { background: var(--amber); }
+    .exec-card.c-red::after { background: var(--red); }
+
+    /* ── SEMAFORO BAR ── */
+    .semaforo-bar {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .sem-title {
+      font-size: 12px; font-weight: 700; color: var(--text-2); margin-right: 4px;
+      text-transform: uppercase; letter-spacing: .03em;
+    }
+    .sem-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .sem-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .sem-chip.rojo { background: var(--red-light); color: var(--red); }
+    .sem-chip.rojo .sem-dot { background: var(--red); }
+    .sem-chip.amarillo { background: var(--amber-light); color: var(--amber); }
+    .sem-chip.amarillo .sem-dot { background: var(--amber); }
+    .sem-chip.verde { background: var(--teal-light); color: var(--teal); }
+    .sem-chip.verde .sem-dot { background: var(--teal); }
+    .sem-chip.gris { background: var(--gray-light); color: var(--gray-sem); }
+    .sem-chip.gris .sem-dot { background: var(--gray-sem); }
+
+    /* ── KPI ROW ── */
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm); padding: 12px 14px; text-align: center;
+    }
+    .kpi-card .kpi-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .kpi-card .kpi-value {
+      font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.1;
+    }
+    .kpi-card .kpi-sub {
+      font-size: 10px; color: var(--muted); margin-top: 2px;
+    }
+    .kpi-card.kpi-danger .kpi-value { color: var(--red); }
+
+    /* ── MAIN 2-COL GRID ── */
+    .main-grid {
+      display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-bottom: 14px;
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); padding: 16px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .card-header h3 {
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+      color: var(--text-2);
+    }
+    .card-header .badge {
+      font-size: 10px; font-weight: 700; color: var(--muted); background: var(--chip-bg);
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    /* ── EXECUTIVE TITLE BAR ── */
+    .exec-title-bar {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      margin-bottom: 14px;
+    }
+    .exec-title-bar h2 {
+      font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
+      color: var(--text);
+    }
+    .exec-title-bar .exec-desc {
+      font-size: 12px; color: var(--muted); margin-top: 2px;
+    }
+    .exec-title-bar .state-badge {
+      font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap;
+      background: var(--chip-bg); padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
+    }
+
+    /* ── CHART ── */
+    .chart-wrap { height: 260px; }
+    .chart-wrap.sm { height: 210px; }
+
+    /* ── TOP 5 LISTS ── */
+    .top-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .top-col-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted);
+      letter-spacing: .04em; margin-bottom: 8px;
+    }
+    .mini-list { display: flex; flex-direction: column; gap: 0; }
+    .mini-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 0; border-bottom: 1px solid var(--line);
+    }
+    .mini-row:last-child { border-bottom: none; }
+    .mini-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .rank-badge {
+      width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: var(--brand-light); color: var(--brand);
+    }
+    .mini-name span:last-child {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px;
+    }
+    .mini-value { font-family: var(--mono); font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+    /* ── EXECUTIVE INSIGHTS ── */
+    .insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .insight-card {
+      padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+      background: var(--card-alt);
+    }
+    .insight-card .ins-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted);
+      letter-spacing: .03em; margin-bottom: 5px;
+    }
+    .insight-card .ins-text { font-size: 13px; line-height: 1.45; color: var(--text-2); }
+
+    /* ── TABLE ── */
+    .table-section { margin-top: 14px; }
+    .table-toggle-bar {
+      display: flex; align-items: stretch; gap: 8px;
+    }
+    .table-toggle {
+      flex: 1;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; cursor: pointer; user-select: none;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); transition: box-shadow .2s;
+    }
+    .table-toggle:hover { box-shadow: var(--shadow); }
+    .table-toggle h3 {
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+      color: var(--text-2);
+    }
+    .table-toggle .toggle-info {
+      display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted);
+    }
+    .btn-excel {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--card); color: var(--teal); font-family: var(--font);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: var(--shadow-sm); transition: all .2s;
+    }
+    .btn-excel:hover {
+      background: var(--teal); color: #fff; border-color: var(--teal);
+      box-shadow: 0 2px 10px rgba(29,158,117,.3);
+    }
+    .btn-excel:active { transform: scale(.97); }
+    .toggle-arrow {
+      display: inline-block; transition: transform .25s;
+      font-size: 14px; color: var(--muted);
+    }
+    .toggle-arrow.open { transform: rotate(180deg); }
+    .table-body {
+      max-height: 0; overflow: hidden; transition: max-height .4s ease;
+      border: 1px solid transparent; border-top: none; border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .table-body.show {
+      max-height: 70vh; overflow: auto;
+      border-color: var(--line); background: var(--card);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      padding: 8px 8px; border-bottom: 1px solid var(--line);
+      white-space: nowrap; text-align: left;
+    }
+    th {
+      position: sticky; top: 0; background: var(--thead); z-index: 2;
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .num { text-align: right; font-family: var(--mono); font-size: 12px; }
+    .status {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 800;
+    }
+    .ROJO { background: var(--red-light); color: var(--red); }
+    .AMARILLO { background: var(--amber-light); color: var(--amber); }
+    .VERDE { background: var(--teal-light); color: var(--teal); }
+    .GRIS { background: var(--gray-light); color: var(--gray-sem); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1280px) {
+      .exec-hero { grid-template-columns: repeat(2, 1fr); }
+      .kpi-row { grid-template-columns: repeat(3, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      header { height: auto; padding: 10px 16px; }
+      .head { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .head-title { font-size: 14px; }
+      .wrap { padding: 10px 12px 24px; }
+      .filters-row { flex-direction: column; gap: 8px; }
+      .field { min-width: 100%; }
+      .exec-hero { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .exec-card .exec-value { font-size: 26px; }
+      .top-cols { grid-template-columns: 1fr; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .chart-wrap, .chart-wrap.sm { height: 200px; }
+      .exec-title-bar { flex-direction: column; gap: 6px; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .exec-card, .kpi-card, .card {
+      animation: fadeInUp .35s ease both;
+    }
+    .exec-card:nth-child(1) { animation-delay: .05s; }
+    .exec-card:nth-child(2) { animation-delay: .1s; }
+    .exec-card:nth-child(3) { animation-delay: .15s; }
+    .exec-card:nth-child(4) { animation-delay: .2s; }
+
+    /* ── LOADING SHIMMER ── */
+    .loading-state .exec-value,
+    .loading-state .kpi-value {
+      background: linear-gradient(90deg, var(--chip-bg) 25%, var(--line) 50%, var(--chip-bg) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+      color: transparent !important;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="head">
+    <div class="head-left">
+      <div class="logo-box"><img src="IsolologoCH.png" alt="CHEMES"></div>
+      <div class="head-title">Dashboard Comercial <span>· Ejecutivo</span></div>
+    </div>
+    <div class="head-right">
+      <div class="status-pill" id="estadoHeader">Inicializando...</div>
+      <button class="theme-btn" id="themeToggle">🌙 Oscuro</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ── FILTERS ── -->
+  <section class="filters-bar">
+    <div class="filters-row">
+      <div class="field">
+        <label>Rubro</label>
+        <select id="rubro"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label>Subrubro</label>
+        <select id="subrubro"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label>Marca</label>
+        <select id="marca"><option value="">Todas</option></select>
+      </div>
+      <div class="field">
+        <label>Proveedor</label>
+        <select id="proveedor"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label>Semáforo</label>
+        <select id="semaforo">
+          <option value="">Todos</option>
+          <option value="ROJO">Rojo</option>
+          <option value="AMARILLO">Amarillo</option>
+          <option value="VERDE">Verde</option>
+          <option value="GRIS">Gris</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Buscar artículo / código</label>
+        <input id="buscar" placeholder="Código o descripción" />
+      </div>
+      <div class="checks-inline">
+        <label><input type="checkbox" id="soloVentas"> Con ventas</label>
+        <label><input type="checkbox" id="soloStock"> Con stock</label>
+      </div>
+      <div class="btn-group">
+        <button class="btn-main" id="btnEjecutar">Ejecutar</button>
+        <button class="btn-sec" id="btnLimpiar">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EXECUTIVE TITLE ── -->
+  <div class="exec-title-bar">
+    <div>
+      <h2 id="tituloEjecutivo">Resumen ejecutivo general</h2>
+      <div class="exec-desc">Indicadores, ranking y lectura comercial del filtro aplicado</div>
+    </div>
+    <div class="state-badge" id="estado">Sin cargar</div>
+  </div>
+
+  <!-- ── EXEC SUMMARY: 4 BIG CARDS ── -->
+  <section class="exec-hero">
+    <div class="exec-card c-brand">
+      <div class="exec-label">Artículos filtrados</div>
+      <div class="exec-value" id="execTotal">0</div>
+      <div class="exec-sub">Universo analizado</div>
+    </div>
+    <div class="exec-card c-teal">
+      <div class="exec-label">Ventas último mes</div>
+      <div class="exec-value" id="execMes">0</div>
+      <div class="exec-sub">Unidades vendidas</div>
+    </div>
+    <div class="exec-card c-amber">
+      <div class="exec-label">Stock total</div>
+      <div class="exec-value" id="execStock">0</div>
+      <div class="exec-sub">Unidades en inventario</div>
+    </div>
+    <div class="exec-card c-red">
+      <div class="exec-label">Cobertura promedio</div>
+      <div class="exec-value" id="execCob">0.0</div>
+      <div class="exec-sub">Meses de cobertura</div>
+    </div>
+  </section>
+
+  <!-- ── SEMAFORO BAR ── -->
+  <div class="semaforo-bar">
+    <span class="sem-title">Semáforo:</span>
+    <span class="sem-chip rojo"><span class="sem-dot"></span><span id="pillRojo">Rojos: 0</span></span>
+    <span class="sem-chip amarillo"><span class="sem-dot"></span><span id="pillAmarillo">Amarillos: 0</span></span>
+    <span class="sem-chip verde"><span class="sem-dot"></span><span id="pillVerde">Verdes: 0</span></span>
+    <span class="sem-chip gris"><span class="sem-dot"></span><span id="pillGris">Grises: 0</span></span>
+  </div>
+
+  <!-- ── KPI ROW ── -->
+  <section class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Artículos</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+      <div class="kpi-sub">Universo filtrado</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Stock total</div>
+      <div class="kpi-value" id="kpiStock">0</div>
+      <div class="kpi-sub">Unidades</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ventas mes</div>
+      <div class="kpi-value" id="kpiMes">0</div>
+      <div class="kpi-sub">Último mes</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ventas 3M</div>
+      <div class="kpi-value" id="kpi3m">0</div>
+      <div class="kpi-sub">Últimos 3 meses</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-label">Riesgo alto</div>
+      <div class="kpi-value" id="kpiRojo">0</div>
+      <div class="kpi-sub">Semáforo rojo</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">A recepcionar</div>
+      <div class="kpi-value" id="kpiRecep">0</div>
+      <div class="kpi-sub">Pendiente ingreso</div>
+    </div>
+  </section>
+
+  <!-- ── MAIN 2-COL GRID: Charts + Insights ── -->
+  <section class="main-grid">
+    <!-- LEFT: Charts -->
+    <div class="col-stack">
+      <div class="card">
+        <div class="card-header">
+          <h3 id="chartRubrosTitle">Top 5 rubros · Ventas del mes</h3>
+          <span class="badge">Unidades</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chartRubros"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Top 5 proveedores · Ventas del mes</h3>
+          <span class="badge">Unidades</span>
+        </div>
+        <div class="chart-wrap sm"><canvas id="chartProv"></canvas></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Top lists + Insights -->
+    <div class="col-stack">
+      <div class="card">
+        <div class="card-header">
+          <h3>Ranking ejecutivo</h3>
+        </div>
+        <div class="top-cols">
+          <div>
+            <div class="top-col-title">Rubros</div>
+            <div class="mini-list" id="topRubros"></div>
+          </div>
+          <div>
+            <div class="top-col-title">Marcas</div>
+            <div class="mini-list" id="topMarcas"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Lectura ejecutiva</h3>
+        </div>
+        <div class="insights-grid">
+          <div class="insight-card">
+            <div class="ins-label">Top proveedores</div>
+            <div class="ins-text" id="txtProv">Sin datos</div>
+          </div>
+          <div class="insight-card">
+            <div class="ins-label">Semáforo</div>
+            <div class="ins-text" id="txtSemaforo">Sin datos</div>
+          </div>
+          <div class="insight-card">
+            <div class="ins-label">Observación comercial</div>
+            <div class="ins-text" id="txtComercial">Sin datos</div>
+          </div>
+          <div class="insight-card">
+            <div class="ins-label">Acción sugerida</div>
+            <div class="ins-text" id="txtAccion">Sin datos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TABLE (collapsible) ── -->
+  <section class="table-section">
+    <div class="table-toggle-bar">
+      <div class="table-toggle" id="tableToggle">
+        <h3>Detalle operativo</h3>
+        <div class="toggle-info">
+          <span id="detalleInfo">0 filas</span>
+          <span class="toggle-arrow" id="toggleArrow">▼</span>
+        </div>
+      </div>
+      <button class="btn-excel" id="btnExcel" title="Exportar a Excel">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 1h8l4 4v10H2V1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 1v4h4" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 8l6 5M11 8L5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Excel
+      </button>
+    </div>
+    <div class="table-body" id="tableBody">
+      <table>
+        <thead>
+          <tr>
+            <th>Rubro</th><th>Subrubro</th><th>Marca</th><th>Código</th><th>Artículo</th>
+            <th>Proveedor</th><th class="num">Stock</th><th class="num">A recep.</th>
+            <th class="num">Comprom.</th><th class="num">Vta Mes</th><th class="num">Vta 3M</th>
+            <th class="num">Vta Año</th><th class="num">Stock CD</th><th class="num">Stock CA</th>
+            <th class="num">Cobertura</th><th>Semáforo</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ── JAVASCRIPT ── -->
+<script>
+/* ── URL del Apps Script — reemplazar si cambia ── */
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxr1UngiTAWuzDxzrgzEf51YN9JkfutEuX5hvP2E5xliA4zIVVFz5BVIPbBK1bE-DFs/exec";
+
+let baseActual = [];
+let dataActual = [];
+let chartRubros = null;
+let chartProv = null;
+
+const BRAND_MAP = ["SAMSUNG","LG","PHILIPS","TCL","HISENSE","RCA","NOBLEX","SONY","JVC","KANJI","BGH","NEWSAN","SANSEI","AOC","ENOVA","DAEWOO","XIAOMI","HYUNDAI","ADMIRAL","KEN BROWN","MOTOROLA","AIWA"];
+
+function detectarMarca(texto) {
+  const t = String(texto || "").toUpperCase();
+  for (const b of BRAND_MAP) { if (t.includes(b)) return b; }
+  return "SIN IDENTIFICAR";
+}
+function enriquecer(rows) {
+  return rows.map(r => ({...r, MARCA_DETECTADA: detectarMarca(r.ARTICULO)}));
+}
+function fmt(n) { return Number(n || 0).toLocaleString("es-AR"); }
+function fmtDec(n) { return Number(n || 0).toLocaleString("es-AR", {minimumFractionDigits:1, maximumFractionDigits:1}); }
+function qs(params) {
+  const u = new URLSearchParams();
+  Object.entries(params).forEach(([k,v]) => {
+    if (v !== null && v !== undefined && v !== "") u.set(k, v);
+  });
+  return u.toString();
+}
+async function api(params) {
+  const url = `${APPS_SCRIPT_URL}?${qs(params)}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return await r.json();
+}
+function setEstado(msg) {
+  document.getElementById("estado").textContent = msg;
+  document.getElementById("estadoHeader").textContent = msg;
+}
+function fillSelect(id, arr, allText = "Todos") {
+  const s = document.getElementById(id);
+  const current = s.value;
+  s.innerHTML = "";
+  arr.forEach(v => {
+    const op = document.createElement("option");
+    op.value = v || "";
+    op.textContent = v || allText;
+    s.appendChild(op);
+  });
+  if ([...s.options].some(o => o.value === current)) s.value = current;
+}
+function agrupar(rows, keyField, sumField) {
+  const map = new Map();
+  rows.forEach(r => {
+    const key = (r[keyField] || "(sin dato)").toString();
+    map.set(key, (map.get(key) || 0) + Number(r[sumField] || 0));
+  });
+  return [...map.entries()].map(([key, total]) => ({key, total})).sort((a,b) => b.total - a.total);
+}
+function textoTop(items) {
+  if (!items.length) return "Sin datos relevantes.";
+  return items.slice(0,5).map((x,i) => `${i+1}. ${x.key} (${fmt(x.total)})`).join(" · ");
+}
+function aplicarFiltrosLocal(rows) {
+  let out = [...rows];
+  const txt = document.getElementById("buscar").value.trim().toUpperCase();
+  const marca = document.getElementById("marca").value;
+  if (marca) out = out.filter(r => r.MARCA_DETECTADA === marca);
+  if (txt) {
+    out = out.filter(r =>
+      String(r.COD_ARTICULO || "").toUpperCase().includes(txt) ||
+      String(r.ARTICULO || "").toUpperCase().includes(txt)
+    );
+  }
+  return out;
+}
+async function cargarFiltros() {
+  const j = await api({api:"filtros"});
+  fillSelect("rubro", ["", ...(j.rubros || [])]);
+  fillSelect("proveedor", ["", ...(j.proveedores || [])]);
+  fillSelect("subrubro", [""], "Todos");
+  fillSelect("marca", [""], "Todas");
+}
+async function cargarSubrubros() {
+  const rubro = document.getElementById("rubro").value;
+  if (!rubro) { fillSelect("subrubro", [""], "Todos"); return; }
+  const j = await api({api:"ranking", rubro});
+  const subs = [...new Set((j.data || []).map(x => x.SUBRUBRO).filter(Boolean))].sort();
+  fillSelect("subrubro", ["", ...subs], "Todos");
+}
+function cargarMarcas(rows) {
+  const marcas = [...new Set(rows.map(x => x.MARCA_DETECTADA).filter(Boolean))].sort();
+  fillSelect("marca", ["", ...marcas], "Todas");
+}
+function renderTopList(containerId, items) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.slice(0,5).map((x,i) => `
+    <div class="mini-row">
+      <div class="mini-name"><span class="rank-badge">${i+1}</span><span>${x.key}</span></div>
+      <div class="mini-value">${fmt(x.total)}</div>
+    </div>`).join("");
+}
+
+/* ── SMART CHART: si hay un solo rubro, desglosa por subrubro o marca ── */
+function renderCharts(rows) {
+  const mutedColor = getComputedStyle(document.body).getPropertyValue('--muted').trim();
+  const gridColor = getComputedStyle(document.body).getPropertyValue('--line').trim();
+
+  const commonOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {display: false},
+      tooltip: {
+        backgroundColor: 'rgba(17,42,58,.92)',
+        titleFont: {family: "'DM Sans'", size: 12},
+        bodyFont: {family: "'JetBrains Mono'", size: 13},
+        cornerRadius: 8, padding: 10,
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {color: mutedColor, font: {family: "'DM Sans'", size: 11}},
+        grid: {color: gridColor, drawBorder: false}
+      },
+      x: {
+        ticks: {color: mutedColor, font: {family: "'DM Sans'", size: 11}, maxRotation: 30},
+        grid: {display: false}
+      }
+    }
+  };
+
+  let rubros = agrupar(rows, "RUBRO", "VentasUltimoMes").slice(0,5);
+  let chartTitle = "Top 5 rubros · Ventas del mes";
+
+  /* Si hay 1 solo rubro, desglosa automáticamente */
+  if (rubros.length <= 1) {
+    const subRubros = agrupar(rows, "SUBRUBRO", "VentasUltimoMes").slice(0,5);
+    if (subRubros.length > 1) {
+      rubros = subRubros;
+      chartTitle = "Top 5 subrubros · Ventas del mes";
+    } else {
+      const marcas = agrupar(rows, "MARCA_DETECTADA", "VentasUltimoMes").slice(0,5);
+      if (marcas.length > 1) {
+        rubros = marcas;
+        chartTitle = "Top 5 marcas · Ventas del mes";
+      }
+    }
+  }
+  document.getElementById("chartRubrosTitle").textContent = chartTitle;
+
+  const proveedores = agrupar(rows, "NOM_PROVEE", "VentasUltimoMes").slice(0,5);
+
+  const barGradient = (ctx, color1, color2) => {
+    const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, ctx.chart.height);
+    g.addColorStop(0, color1); g.addColorStop(1, color2);
+    return g;
+  };
+
+  if (chartRubros) chartRubros.destroy();
+  chartRubros = new Chart(document.getElementById("chartRubros"), {
+    type: "bar",
+    data: {
+      labels: rubros.map(x => x.key),
+      datasets: [{
+        data: rubros.map(x => x.total),
+        backgroundColor: (ctx) => barGradient(ctx, '#2596be', '#1D9E75'),
+        borderRadius: 6, borderSkipped: false, maxBarThickness: 48,
+      }]
+    },
+    options: commonOpts
+  });
+
+  if (chartProv) chartProv.destroy();
+  chartProv = new Chart(document.getElementById("chartProv"), {
+    type: "bar",
+    data: {
+      labels: proveedores.map(x => x.key),
+      datasets: [{
+        data: proveedores.map(x => x.total),
+        backgroundColor: (ctx) => barGradient(ctx, '#1D9E75', '#2596be'),
+        borderRadius: 6, borderSkipped: false, maxBarThickness: 48,
+      }]
+    },
+    options: commonOpts
+  });
+
+  renderTopList("topRubros", agrupar(rows, "RUBRO", "VentasUltimoMes"));
+  renderTopList("topMarcas", agrupar(rows, "MARCA_DETECTADA", "VentasUltimoMes"));
+}
+
+function renderExecutive(rows) {
+  const total = rows.length;
+  const stock = rows.reduce((a,b) => a + Number(b.STOCK||0), 0);
+  const mes = rows.reduce((a,b) => a + Number(b.VentasUltimoMes||0), 0);
+  const v3m = rows.reduce((a,b) => a + Number(b.VentasUltimos3Meses||0), 0);
+  const recep = rows.reduce((a,b) => a + Number(b.A_RECEPCIONAR||0), 0);
+  const rojo = rows.filter(x => x.SEMAFORO_STOCK === "ROJO").length;
+  const amarillo = rows.filter(x => x.SEMAFORO_STOCK === "AMARILLO").length;
+  const verde = rows.filter(x => x.SEMAFORO_STOCK === "VERDE").length;
+  const gris = rows.filter(x => x.SEMAFORO_STOCK === "GRIS").length;
+  const cobs = rows.map(x => Number(x.COBERTURA_MESES)).filter(x => !isNaN(x));
+  const cobProm = cobs.length ? cobs.reduce((a,b) => a+b, 0) / cobs.length : 0;
+
+  document.getElementById("execTotal").textContent = fmt(total);
+  document.getElementById("execMes").textContent = fmt(mes);
+  document.getElementById("execStock").textContent = fmt(stock);
+  document.getElementById("execCob").textContent = fmtDec(cobProm);
+
+  document.getElementById("kpiTotal").textContent = fmt(total);
+  document.getElementById("kpiStock").textContent = fmt(stock);
+  document.getElementById("kpiMes").textContent = fmt(mes);
+  document.getElementById("kpi3m").textContent = fmt(v3m);
+  document.getElementById("kpiRojo").textContent = fmt(rojo);
+  document.getElementById("kpiRecep").textContent = fmt(recep);
+
+  document.getElementById("pillRojo").textContent = `Rojos: ${fmt(rojo)}`;
+  document.getElementById("pillAmarillo").textContent = `Amarillos: ${fmt(amarillo)}`;
+  document.getElementById("pillVerde").textContent = `Verdes: ${fmt(verde)}`;
+  document.getElementById("pillGris").textContent = `Grises: ${fmt(gris)}`;
+
+  const topProv = agrupar(rows, "NOM_PROVEE", "VentasUltimoMes");
+  const topRub = agrupar(rows, "RUBRO", "VentasUltimoMes");
+
+  document.getElementById("txtProv").textContent = textoTop(topProv);
+  document.getElementById("txtSemaforo").textContent =
+    rojo > 0
+      ? `Se detectan ${fmt(rojo)} artículos en rojo. El foco debe ponerse en reposición inmediata y seguimiento de cobertura.`
+      : `No se observan artículos en rojo. El inventario luce controlado para el filtro aplicado.`;
+  document.getElementById("txtComercial").textContent =
+    topRub.length
+      ? `El mayor peso comercial está concentrado en ${topRub[0].key}, con ${fmt(topRub[0].total)} unidades vendidas en el último mes.`
+      : "Sin datos suficientes para lectura comercial.";
+  document.getElementById("txtAccion").textContent =
+    rojo > amarillo
+      ? "Priorizar revisión de faltantes y compra/reposición sobre subrubros, marcas y proveedores líderes."
+      : "Sostener cobertura en líderes y revisar artículos grises o de baja rotación.";
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.RUBRO || ""}</td>
+      <td>${r.SUBRUBRO || ""}</td>
+      <td>${r.MARCA_DETECTADA || ""}</td>
+      <td>${r.COD_ARTICULO || ""}</td>
+      <td title="${r.ARTICULO || ""}">${r.ARTICULO || ""}</td>
+      <td>${r.NOM_PROVEE || ""}</td>
+      <td class="num">${fmt(r.STOCK)}</td>
+      <td class="num">${fmt(r.A_RECEPCIONAR)}</td>
+      <td class="num">${fmt(r.COMPROMETIDA)}</td>
+      <td class="num">${fmt(r.VentasUltimoMes)}</td>
+      <td class="num">${fmt(r.VentasUltimos3Meses)}</td>
+      <td class="num">${fmt(r.VentasUltimoAnio)}</td>
+      <td class="num">${fmt(r.STOCK_CD)}</td>
+      <td class="num">${fmt(r.STOCK_CA)}</td>
+      <td class="num">${r.COBERTURA_MESES == null ? "" : fmtDec(r.COBERTURA_MESES)}</td>
+      <td><span class="status ${r.SEMAFORO_STOCK || "GRIS"}">${r.SEMAFORO_STOCK || ""}</span></td>
+    </tr>`).join("");
+  document.getElementById("detalleInfo").textContent = `${fmt(rows.length)} filas`;
+}
+
+function updateTitles() {
+  const rubro = document.getElementById("rubro").value;
+  const subrubro = document.getElementById("subrubro").value;
+  const marca = document.getElementById("marca").value;
+  let t = "Resumen ejecutivo general";
+  if (rubro && subrubro && marca) t = `Resumen ejecutivo · ${rubro} / ${subrubro} / ${marca}`;
+  else if (rubro && subrubro) t = `Resumen ejecutivo · ${rubro} / ${subrubro}`;
+  else if (rubro && marca) t = `Resumen ejecutivo · ${rubro} / ${marca}`;
+  else if (rubro) t = `Resumen ejecutivo · ${rubro}`;
+  document.getElementById("tituloEjecutivo").textContent = t;
+}
+
+function applyTheme(theme) {
+  document.body.classList.toggle("dark", theme === "dark");
+  document.getElementById("themeToggle").textContent = theme === "dark" ? "☀️ Claro" : "🌙 Oscuro";
+  localStorage.setItem("chemes_theme", theme);
+  if (dataActual.length) renderCharts(dataActual);
+}
+
+/* ── TABLE TOGGLE ── */
+document.getElementById("tableToggle").addEventListener("click", () => {
+  const body = document.getElementById("tableBody");
+  const arrow = document.getElementById("toggleArrow");
+  body.classList.toggle("show");
+  arrow.classList.toggle("open");
+});
+
+/* ── EXPORT EXCEL ── */
+document.getElementById("btnExcel").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (!dataActual.length) { alert("No hay datos para exportar."); return; }
+
+  const headers = ["Rubro","Subrubro","Marca","Código","Artículo","Proveedor",
+    "Stock","A Recepcionar","Comprometida","Vta Mes","Vta 3M","Vta Año",
+    "Stock CD","Stock CA","Cobertura","Semáforo"];
+
+  const csvRows = [headers.join("\t")];
+  dataActual.forEach(r => {
+    csvRows.push([
+      r.RUBRO || "", r.SUBRUBRO || "", r.MARCA_DETECTADA || "",
+      r.COD_ARTICULO || "", r.ARTICULO || "", r.NOM_PROVEE || "",
+      Number(r.STOCK||0), Number(r.A_RECEPCIONAR||0), Number(r.COMPROMETIDA||0),
+      Number(r.VentasUltimoMes||0), Number(r.VentasUltimos3Meses||0),
+      Number(r.VentasUltimoAnio||0), Number(r.STOCK_CD||0), Number(r.STOCK_CA||0),
+      r.COBERTURA_MESES == null ? "" : Number(r.COBERTURA_MESES).toFixed(1),
+      r.SEMAFORO_STOCK || ""
+    ].join("\t"));
+  });
+
+  const BOM = "\uFEFF";
+  const blob = new Blob([BOM + csvRows.join("\r\n")], {type: "text/tab-separated-values;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const fecha = new Date().toISOString().slice(0,10);
+  const rubro = document.getElementById("rubro").value;
+  a.href = url;
+  a.download = `Detalle_Operativo${rubro ? "_" + rubro : ""}_${fecha}.xls`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+async function ejecutar() {
+  setEstado("Consultando...");
+  const params = {
+    api: "ranking",
+    rubro: document.getElementById("rubro").value,
+    subrubro: document.getElementById("subrubro").value,
+    proveedor: document.getElementById("proveedor").value,
+    semaforo: document.getElementById("semaforo").value,
+    soloConVentas: document.getElementById("soloVentas").checked ? 1 : 0,
+    soloConStock: document.getElementById("soloStock").checked ? 1 : 0
+  };
+  const j = await api(params);
+  baseActual = enriquecer(j.data || []);
+  cargarMarcas(baseActual);
+  dataActual = aplicarFiltrosLocal(baseActual);
+  updateTitles();
+  renderExecutive(dataActual);
+  renderCharts(dataActual);
+  renderTable(dataActual);
+  setEstado(`Actualizado: ${fmt(dataActual.length)} filas`);
+}
+
+function limpiar() {
+  ["rubro","subrubro","marca","proveedor","semaforo","buscar"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("soloVentas").checked = false;
+  document.getElementById("soloStock").checked = false;
+  fillSelect("subrubro", [""], "Todos");
+  fillSelect("marca", [""], "Todas");
+  updateTitles();
+}
+
+/* ── EVENT LISTENERS ── */
+document.getElementById("btnEjecutar").addEventListener("click", ejecutar);
+document.getElementById("btnLimpiar").addEventListener("click", () => {
+  limpiar();
+  baseActual = []; dataActual = [];
+  renderExecutive([]); renderCharts([]); renderTable([]);
+  setEstado("Filtros limpiados");
+});
+document.getElementById("rubro").addEventListener("change", async () => { await cargarSubrubros(); updateTitles(); });
+document.getElementById("marca").addEventListener("change", () => {
+  dataActual = aplicarFiltrosLocal(baseActual);
+  updateTitles();
+  renderExecutive(dataActual); renderCharts(dataActual); renderTable(dataActual);
+  setEstado(`Actualizado: ${fmt(dataActual.length)} filas`);
+});
+document.getElementById("buscar").addEventListener("input", () => {
+  dataActual = aplicarFiltrosLocal(baseActual);
+  renderExecutive(dataActual); renderCharts(dataActual); renderTable(dataActual);
+  setEstado(`Actualizado: ${fmt(dataActual.length)} filas`);
+});
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const next = document.body.classList.contains("dark") ? "light" : "dark";
+  applyTheme(next);
+});
+
+/* ── INIT ── */
+(async function init() {
+  try {
+    applyTheme(localStorage.getItem("chemes_theme") || "light");
+    await cargarFiltros();
+    updateTitles();
+    await ejecutar();
+  } catch(e) {
+    setEstado("Error de carga");
+    alert("Error al cargar dashboard: " + e.message);
+  }
+})();
+</script>
+</body>
+</html>
